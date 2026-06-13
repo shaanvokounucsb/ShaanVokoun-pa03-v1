@@ -215,9 +215,8 @@ NeuralNetwork::NeuralNetwork(int size) : Graph(size) {
     batchSize = 0;
 }
 
-
+NeuralNetwork::NeuralNetwork(string filename) : Graph() {
     ifstream fin(filename);
-
 
     if (fin.fail()) {
         cerr << "Could not open " << filename << " for reading. " << endl;
