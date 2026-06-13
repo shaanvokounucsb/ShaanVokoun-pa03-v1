@@ -7,7 +7,7 @@ using namespace std;
 
 // NeuralNetwork -----------------------------------------------------------------------------------------------------------------------------------
 
-// STUDENT TODO: IMPLEMENT
+//Student: Shaan Vokoun
 void NeuralNetwork::eval() {
     evaluating = true;
 }
@@ -102,9 +102,8 @@ vector<double> NeuralNetwork::predict(DataInstance instance) {
     if (evaluating) {
         flush();
     } else {
-        // increment batch size
+
         batchSize++;
-        // accumulate derivatives. If in training mode, weights and biases get accumulated
         contribute(instance.y, output.at(0));
     }
     return output;
@@ -130,22 +129,18 @@ bool NeuralNetwork::contribute(double y, double p) {
 }
 // STUDENT TODO: IMPLEMENT
 double NeuralNetwork::contribute(int nodeId, const double& y, const double& p) {
-    visitContributeStart(nodeId); // don't remove this line, used for visualization
-    // incomingContribution: the error signal returned by a recursive call on a neighbor.
+    visitContributeStart(nodeId); 
+
     double incomingContribution = 0;
-    // outgoingContribution: built up from this node's neighbors, then scaled by
-    // this node's activation derivative before being returned to the previous layer.
+
     double outgoingContribution = 0;
 
-    // If this node is already in the contributions map, return its stored value immediately.
+
     if (contributions.find(nodeId) != contributions.end()) {
         return contributions.at(nodeId);
     }
 
     if (adjacencyList.at(nodeId).empty()) {
-        // Base case: output node (no outgoing connections).
-        // Seeds the backward pass with the initial error signal.
-        // You do not need to understand this derivation.
         outgoingContribution = -1 * ((y - p) / (p * (1 - p)));
     } else {
         for (auto it = adjacencyList.at(nodeId).begin(); it != adjacencyList.at(nodeId).end(); it++) {
@@ -166,23 +161,13 @@ double NeuralNetwork::contribute(int nodeId, const double& y, const double& p) {
         visitContributeNode(nodeId, outgoingContribution);
     }
 
-    // Before returning, store outgoingContribution in the contributions map.
     contributions[nodeId] = outgoingContribution;
 
     return outgoingContribution;
 }
 // STUDENT TODO: IMPLEMENT
 bool NeuralNetwork::update() {
-    // apply the derivative contributions
 
-    // traverse the graph in anyway you want. 
-    // Each node has a delta term 
-    // Each connection has a delta term
-
-    // use the formulas for each update
-    // bias update: bias = bias - (learningRate * delta)
-    // weight update: weight = weight - (learningRate * delta)
-    // reset the delta term for each node and connection to zero.
     for (int i = 0; i < (int)nodes.size(); i++) {
         nodes.at(i)->bias -= learningRate * nodes.at(i)->delta;
         nodes.at(i)->delta = 0;
@@ -230,11 +215,10 @@ NeuralNetwork::NeuralNetwork(int size) : Graph(size) {
     batchSize = 0;
 }
 
-NeuralNetwork::NeuralNetwork(string filename) : Graph() {
-    // open file
+
     ifstream fin(filename);
 
-    // error check
+
     if (fin.fail()) {
         cerr << "Could not open " << filename << " for reading. " << endl;
         exit(1);
@@ -270,7 +254,6 @@ void NeuralNetwork::loadNetwork(istream& in) {
         exit(1);
     }
 
-    // resize network to accomodate expected nodes.
     resize(totalNodes);
     this->size = totalNodes;
 
@@ -286,19 +269,18 @@ void NeuralNetwork::loadNetwork(istream& in) {
         in >> numNodes; in >> activationMethod; getline(in, junk);
 
         for (int j = 0; j < numNodes; j++) {
-            // For every node, add a new node to the network with proper activationMethod
-            // initialize bias to 0.
+
             updateNode(currentNodeId, NodeInfo(activationMethod, 0, 0));
-            // This node has an id of currentNodeId
+
             currentLayer.push_back(currentNodeId++);
         }
 
         if (i != 0) {
-            // There exists a previous layer, now we set out connections
+
             for (int k = 0; k < previousLayer.size(); k++) {
                 for (int w = 0; w < currentLayer.size(); w++) {
 
-                    // Initialize an initial weight of a sample from the standard normal distribution
+
                     updateConnection(previousLayer.at(k), currentLayer.at(w), sample());
                 }
             }
